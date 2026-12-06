@@ -9,17 +9,23 @@ jobs:
   Update:
     name: Update Stats
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - uses: mahyarmirrashed/action-github-readme-stats@main # v1.0 and other tags exist, as well
         with:
           GITHUB_TOKEN: ${{ secrets.PAT }}
-          TIMEZONE: "America/Winnipeg"
+          TIMEZONE: "Asia/Tokyo"
           FEATURES: "DAY_STATS,WEEK_STATS,LANGUAGE_STATS"
       - name: "Commit changes"
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add README.md
-          git commit -m "chore: update readme via actions"
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update readme via actions"
+            git push
+          fi
